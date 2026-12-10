@@ -20,7 +20,7 @@
 
 实现位于 [crypto.ts](file:///Users/nocoo/workspace/personal/squirrel/worker/src/lib/crypto.ts)：
 
-1. 生产环境必须通过 `wrangler secret put MASTER_KEY` 注入 32 字节 Base64 主密钥（`openssl rand -base64 32`）；非生产环境未配置时自动派生本地开发密钥，禁止将任何密钥字面量提交到仓库。
+1. 生产环境必须通过 `cf workers secrets update MASTER_KEY --worker squirrel-web` 注入 32 字节 Base64 主密钥（`openssl rand -base64 32`）；非生产环境未配置时自动派生本地开发密钥，禁止将任何密钥字面量提交到仓库。
 2. 每次写入或轮换密钥均生成新的 12 字节随机 IV，并将 `secret.id` 作为 AES-GCM 的 AAD（Additional Authenticated Data）绑定，防止密文被跨行替换。
 3. 无头 Bot Token 采用 `sq_live_` + 32 字节 Base64URL 随机串生成，服务端仅存储 `SHA-256` 十六进制哈希与前 11/后 4 位掩码，明文仅在创建或轮换时返回一次。
 
@@ -37,4 +37,4 @@
 
 ## 5. 审计日志 90 天自动清理
 
-`wrangler.jsonc` 配置每日定时触发器 `0 3 * * *`（UTC 03:00），在 [index.ts](file:///Users/nocoo/workspace/personal/squirrel/worker/src/index.ts) 的 `scheduled()` 中并行执行 `purgeExpiredAuditLogs(env.DB, 90)` 与 `provider.purgeExpiredData(env)`。
+`cloudflare.config.ts` 配置每日定时触发器 `0 3 * * *`（UTC 03:00），在 [index.ts](file:///Users/nocoo/workspace/personal/squirrel/worker/src/index.ts) 的 `scheduled()` 中并行执行 `purgeExpiredAuditLogs(env.DB, 90)` 与 `provider.purgeExpiredData(env)`。

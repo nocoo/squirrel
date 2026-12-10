@@ -1,7 +1,5 @@
-import { execFileSync } from "node:child_process";
-import { rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { Miniflare, convertV4MiniflareOptions } from "miniflare";
 import {
   encryptSecret,
   maskBotToken,
@@ -708,20 +706,26 @@ async function main() {
     );
   }
 
-  const sqlPath = join(tmpdir(), `squirrel-seed-${Date.now()}.sql`);
-  writeFileSync(sqlPath, `${statements.join("\n")}\n`, "utf8");
+  const stateDir = process.env.SQUIRREL_TEST_STATE ?? ".cloudflare/state";
+  const mf = new Miniflare(
+    convertV4MiniflareOptions({
+      modules: true,
+      script: "export default { fetch() { return new Response('ok'); } };",
+      d1Databases: { DB: "00000000-0000-4000-8000-000000000001" },
+      d1Persist: join(stateDir, "v3/d1"),
+    }),
+  );
 
   try {
-    execFileSync(
-      "bunx",
-      ["wrangler", "d1", "execute", "DB", "--local", "--env", "local", "--file", sqlPath],
-      { stdio: "inherit" },
-    );
+    const db = await mf.getD1Database("DB");
+    for (const stmt of statements) {
+      await db.exec(stmt);
+    }
     console.log(
       `Seeded local D1: ${FOLDERS.length} folders, ${SECRETS.length} secrets, ${CLIENTS.length} clients, 360 audit logs.`,
     );
   } finally {
-    rmSync(sqlPath, { force: true });
+    await mf.dispose();
   }
 }
 

@@ -36,13 +36,13 @@ bun run db:migrate      # Initialize local D1 schema (--local --env local)
 bun run db:seed         # Optional: seed local sample data
 bun run dev             # Start local server -> https://squirrel.dev.hexly.ai (127.0.0.1:7067)
 bun run build           # Build Vite client and Worker bundle
-bun run deploy:check    # Build and run wrangler deploy --dry-run
+bun run deploy:check    # Build and run cf deploy --prebuilt --dry-run
 ```
 
 ## Tests
 
 ```sh
-bun run typecheck           # wrangler types + app/worker/tests typecheck
+bun run typecheck           # cf workers types + app/worker/tests typecheck
 bun run lint                # Biome check-only (0 warnings)
 bun run test:unit:coverage  # Client unit tests with coverage
 bun run test:worker         # Worker / Miniflare D1 & KV tests with coverage

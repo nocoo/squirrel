@@ -1,118 +1,164 @@
 import { spawn, spawnSync } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+import { Miniflare, convertV4MiniflareOptions } from "miniflare";
+import cloudflareConfig from "../cloudflare.config.ts";
 
-const config = JSON.parse(readFileSync("wrangler.jsonc", "utf8"));
-const testConfig = config.env.test;
+const TEST_D1_ID = "00000000-0000-4000-8000-000000000002";
+
+const resolved =
+  typeof cloudflareConfig === "function"
+    ? await cloudflareConfig({ mode: "test", isPreview: false })
+    : cloudflareConfig;
+const workerConfig = resolved.worker;
+const workerEnv = (workerConfig?.env ?? {}) as Record<
+  string,
+  { type?: string; value?: string; id?: string }
+>;
+
 if (
-  testConfig.vars.ENVIRONMENT !== "test" ||
-  testConfig.routes.length ||
-  testConfig.d1_databases[0].database_id !== "test-squirrel"
+  workerEnv.ENVIRONMENT?.value !== "test" ||
+  (workerConfig?.domains && workerConfig.domains.length > 0) ||
+  workerEnv.DB?.id !== TEST_D1_ID
 ) {
   throw new Error("Browser tests require isolated local bindings");
 }
 
 const state = mkdtempSync(join(tmpdir(), "squirrel-browser-"));
 const marker = crypto.randomUUID();
-writeFileSync(
-  join(state, "marker.sql"),
-  `CREATE TABLE _test_marker (id TEXT NOT NULL); INSERT INTO _test_marker VALUES ('${marker}');`,
-);
+const env = { ...process.env, CI: "1", SQUIRREL_TEST_STATE: state };
 
-const env = { ...process.env, CLOUDFLARE_ENV: "test", SQUIRREL_TEST_STATE: state };
-
-function database(...args: string[]) {
+function applyMigrations() {
   const result = spawnSync(
     "bun",
-    ["x", "wrangler", "d1", ...args, "--local", "--env", "test", "--persist-to", state],
-    { env, encoding: "utf8" },
+    [
+      "x",
+      "cf",
+      "d1",
+      "migrations",
+      "apply",
+      TEST_D1_ID,
+      "--local",
+      "--mode",
+      "test",
+      "--persist-to",
+      state,
+      "--dir",
+      "worker/migrations",
+    ],
+    { env, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] },
   );
   if (result.status !== 0) throw new Error(result.stderr || result.stdout);
-  return result.stdout;
 }
 
-function startServer() {
-  if (process.env.SQUIRREL_PREBUILT_E2E === "1") {
-    const prebuiltWorker = resolve("dist/squirrel_web/index.js");
-    const prebuiltClientIndex = resolve("dist/client/index.html");
-    if (!existsSync(prebuiltWorker) || !existsSync(prebuiltClientIndex)) {
-      throw new Error(
-        "SQUIRREL_PREBUILT_E2E=1 requires prebuilt B1 output in dist/ (run bun run build first)",
-      );
+async function installAndVerifyMarker() {
+  const mf = new Miniflare(
+    convertV4MiniflareOptions({
+      modules: true,
+      script: "export default { fetch() { return new Response('ok'); } };",
+      d1Databases: { DB: TEST_D1_ID },
+      d1Persist: join(state, "v3/d1"),
+    }),
+  );
+  try {
+    const db = await mf.getD1Database("DB");
+    await db.exec("CREATE TABLE _test_marker (id TEXT NOT NULL);");
+    await db.prepare("INSERT INTO _test_marker (id) VALUES (?)").bind(marker).run();
+    const row = await db.prepare("SELECT id FROM _test_marker").first<{ id: string }>();
+    if (row?.id !== marker) {
+      throw new Error("Test database marker mismatch");
     }
-    const wranglerConfigPath = join(state, "wrangler.test.json");
-    const runtimeConfig = {
-      name: testConfig.name,
-      main: prebuiltWorker,
-      no_bundle: true,
-      compatibility_date: config.compatibility_date,
-      compatibility_flags: config.compatibility_flags,
-      workers_dev: false,
-      preview_urls: false,
-      routes: [],
-      assets: {
-        ...config.assets,
-        directory: resolve("dist/client"),
-      },
-      vars: testConfig.vars,
-      d1_databases: testConfig.d1_databases.map((db: Record<string, unknown>) => ({
-        ...db,
-        migrations_dir: resolve(String(db.migrations_dir ?? "worker/migrations")),
-      })),
-      kv_namespaces: testConfig.kv_namespaces,
-    };
-    writeFileSync(wranglerConfigPath, JSON.stringify(runtimeConfig, null, 2));
-    const prebuiltEnv = Object.fromEntries(
-      Object.entries(env).filter(([k]) => k !== "CLOUDFLARE_ENV"),
-    );
-    return spawn(
-      "bun",
-      [
-        "x",
-        "wrangler",
-        "dev",
-        "--config",
-        wranglerConfigPath,
-        "--local",
-        "--ip",
-        "127.0.0.1",
-        "--port",
-        "27067",
-        "--persist-to",
-        state,
-        "--show-interactive-dev-session=false",
-      ],
-      { env: prebuiltEnv, stdio: "inherit" },
+  } finally {
+    await mf.dispose();
+  }
+}
+
+async function runPrebuiltServer() {
+  const prebuiltWorker = resolve(".cloudflare/output/v1/workers/default/bundle/index.js");
+  const prebuiltAssets = resolve(".cloudflare/output/v1/workers/default/assets");
+  const prebuiltClientIndex = join(prebuiltAssets, "index.html");
+  if (!existsSync(prebuiltWorker) || !existsSync(prebuiltClientIndex)) {
+    throw new Error(
+      "SQUIRREL_PREBUILT_E2E=1 requires prebuilt B1 output in .cloudflare/output/v1/workers/default/ (run bun run build first)",
     );
   }
 
-  return spawn("bun", ["x", "vite", "--host", "127.0.0.1", "--port", "27067"], {
-    env,
-    stdio: "inherit",
+  const textBindings: Record<string, string> = {};
+  for (const [key, binding] of Object.entries(workerEnv)) {
+    if (binding.type === "text" && typeof binding.value === "string") {
+      textBindings[key] = binding.value;
+    }
+  }
+
+  const mf = new Miniflare(
+    convertV4MiniflareOptions({
+      host: "127.0.0.1",
+      port: 27067,
+      modules: true,
+      scriptPath: prebuiltWorker,
+      compatibilityDate: workerConfig?.compatibilityDate ?? "2026-10-01",
+      compatibilityFlags: workerConfig?.compatibilityFlags ?? ["nodejs_compat"],
+      d1Databases: { DB: TEST_D1_ID },
+      d1Persist: join(state, "v3/d1"),
+      kvNamespaces: { OAUTH_KV: workerEnv.OAUTH_KV?.id ?? "test-squirrel-oauth" },
+      kvPersist: join(state, "v3/kv"),
+      bindings: textBindings,
+      assets: {
+        directory: prebuiltAssets,
+        bindingName: "ASSETS",
+        routerConfig: { has_user_worker: true },
+        assetConfig: {
+          not_found_handling: "single-page-application",
+          run_worker_first: true,
+        },
+      },
+    }),
+  );
+
+  await mf.ready;
+  await new Promise<void>((resolveStop) => {
+    const stop = () => resolveStop();
+    process.once("SIGTERM", stop);
+    process.once("SIGINT", stop);
   });
+  await mf.dispose();
 }
 
 try {
-  database("migrations", "apply", "DB");
-  database("execute", "DB", "--file", join(state, "marker.sql"));
-  const result = JSON.parse(
-    database("execute", "DB", "--command", "SELECT id FROM _test_marker", "--json"),
-  );
-  if (result[0]?.results[0]?.id !== marker) {
-    throw new Error("Test database marker mismatch");
+  applyMigrations();
+  await installAndVerifyMarker();
+
+  if (process.env.SQUIRREL_PREBUILT_E2E === "1") {
+    await runPrebuiltServer();
+  } else {
+    const child = spawn(
+      "bun",
+      [
+        "x",
+        "cf",
+        "dev",
+        "--mode",
+        "test",
+        "--",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "27067",
+        "--strictPort",
+      ],
+      { env, stdio: "inherit" },
+    );
+    const stop = () => child.kill("SIGTERM");
+    process.on("SIGTERM", stop);
+    process.on("SIGINT", stop);
+
+    const code = await new Promise<number>((resolveExit, reject) => {
+      child.on("error", reject);
+      child.on("exit", (value) => resolveExit(value ?? 0));
+    });
+    process.exitCode = code;
   }
-
-  const child = startServer();
-  const stop = () => child.kill("SIGTERM");
-  process.on("SIGTERM", stop);
-  process.on("SIGINT", stop);
-
-  const code = await new Promise<number>((resolve, reject) => {
-    child.on("error", reject);
-    child.on("exit", (value) => resolve(value ?? 0));
-  });
-  process.exitCode = code;
 } finally {
   rmSync(state, { recursive: true, force: true });
 }

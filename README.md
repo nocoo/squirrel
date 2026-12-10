@@ -36,13 +36,13 @@ bun run db:migrate      # 初始化本地 D1 表结构（--local --env local）
 bun run db:seed         # 可选：写入本地示例数据
 bun run dev             # 启动本地服务 -> https://squirrel.dev.hexly.ai (127.0.0.1:7067)
 bun run build           # 构建 Vite 客户端与 Worker 产物
-bun run deploy:check    # 构建并执行 wrangler deploy --dry-run
+bun run deploy:check    # 构建并执行 cf deploy --prebuilt --dry-run
 ```
 
 ## 测试
 
 ```sh
-bun run typecheck           # wrangler types + app/worker/tests 类型检查
+bun run typecheck           # cf workers types + app/worker/tests 类型检查
 bun run lint                # Biome 严格检查（0 warnings）
 bun run test:unit:coverage  # 前端单元测试与覆盖率
 bun run test:worker         # Worker / Miniflare D1 & KV 测试与覆盖率

@@ -32,8 +32,8 @@ yarn-error.log*
 
 # worker — local dev state and secrets
 .dev.vars*
-.wrangler/
-**/.wrangler/
+!.dev.vars.example
+!.env.example
+.cloudflare/
 **/node_modules/
 .superset/
-worker/worker-configuration.d.ts

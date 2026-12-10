@@ -34,9 +34,11 @@ jobs:
       node-version: "26.12.1"
       install-policy: trusted
       artifact-name: b1-build
-      artifact-path: .
+      artifact-path: .cloudflare/output
+      deploy-cli: cf
+      cf-version: "1.0.0"
       d1-migrations: true
-      d1-databases: "squirrel-db"
+      d1-command: "d1 migrations apply 47120ece-5886-42a6-9382-72b3d907fcda --dir worker/migrations"
       deploy-script: bun run deploy
       environment: production
       concurrency-group: deploy-squirrel-production

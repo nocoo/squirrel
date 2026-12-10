@@ -13,7 +13,7 @@ const migrationSql = readFileSync(
 );
 const workerEntry = fileURLToPath(new URL("../../worker/src/index.ts", import.meta.url));
 const prebuiltWorkerPath = fileURLToPath(
-  new URL("../../dist/squirrel_web/index.js", import.meta.url),
+  new URL("../../.cloudflare/output/v1/workers/default/bundle/index.js", import.meta.url),
 );
 const MARKER_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
