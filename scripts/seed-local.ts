@@ -712,7 +712,7 @@ async function main() {
       modules: true,
       script: "export default { fetch() { return new Response('ok'); } };",
       d1Databases: { DB: "00000000-0000-4000-8000-000000000001" },
-      d1Persist: join(stateDir, "v3/d1"),
+      resourcePersistencePath: join(stateDir, "v3"),
     }),
   );
 

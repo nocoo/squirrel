@@ -58,7 +58,7 @@ async function installAndVerifyMarker() {
       modules: true,
       script: "export default { fetch() { return new Response('ok'); } };",
       d1Databases: { DB: TEST_D1_ID },
-      d1Persist: join(state, "v3/d1"),
+      resourcePersistencePath: join(state, "v3"),
     }),
   );
   try {
@@ -100,9 +100,8 @@ async function runPrebuiltServer() {
       compatibilityDate: workerConfig?.compatibilityDate ?? "2026-10-01",
       compatibilityFlags: workerConfig?.compatibilityFlags ?? ["nodejs_compat"],
       d1Databases: { DB: TEST_D1_ID },
-      d1Persist: join(state, "v3/d1"),
       kvNamespaces: { OAUTH_KV: workerEnv.OAUTH_KV?.id ?? "test-squirrel-oauth" },
-      kvPersist: join(state, "v3/kv"),
+      resourcePersistencePath: join(state, "v3"),
       bindings: textBindings,
       assets: {
         directory: prebuiltAssets,
