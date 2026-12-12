@@ -36,7 +36,7 @@
     "prepare": "husky"
   },
   "dependencies": {
-    "@cloudflare/workers-oauth-provider": "1.4.0",
+    "@cloudflare/workers-oauth-provider": "1.4.2",
     "@modelcontextprotocol/sdk": "1.32.2",
     "@nocoo/basalt": "^3.6.3",
     "clsx": "^2.1.1",
