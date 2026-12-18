@@ -28,7 +28,7 @@ Production is hosted at [https://squirrel.hexly.ai](https://squirrel.hexly.ai):
 
 ## Development
 
-Requires Bun 1.4+ and Node.js `>=22.23.4` (CI uses `26.12.1`). Run all commands from the repository root:
+Requires Bun 1.4+ and Node.js `>=22.23.4` (CI uses `26.15.1`). Run all commands from the repository root:
 
 ```sh
 bun install --frozen-lockfile

@@ -28,7 +28,7 @@ Squirrel（松鼠）是部署在 **Cloudflare Workers + D1 + KV** 上的个人�
 
 ## 开发
 
-运行环境要求 Bun 1.4+ 与 Node.js `>=22.23.4`（CI 使用 `26.12.1`），所有命令在仓库根目录执行：
+运行环境要求 Bun 1.4+ 与 Node.js `>=22.23.4`（CI 使用 `26.15.1`），所有命令在仓库根目录执行：
 
 ```sh
 bun install --frozen-lockfile
