@@ -1,5 +1,5 @@
 import { Hono } from "hono";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
 import { adminRoutes } from "../src/admin/routes";
 import type { WorkerBindings } from "../src/types";
 import { createWorkerTestHarness } from "./miniflare-env";

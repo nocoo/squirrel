@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import { getUserDisplay } from "@/lib/user-display";
 import { APP_VERSION } from "@/lib/version";
 import {

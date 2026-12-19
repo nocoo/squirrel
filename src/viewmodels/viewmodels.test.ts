@@ -1,5 +1,5 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "bun:test";
 import { api } from "@/data/api";
 import { useIsMobile } from "@/hooks/use-mobile";
 import type { ClientPolicyItem, FolderItem, SecretItem } from "@/models/types";
@@ -487,7 +487,7 @@ describe("useClientsViewModel & useAuditLogsViewModel & useAuthorizeViewModel", 
     await act(async () => {
       redirect = await result.current.approve();
     });
-    expect(redirect).toContain("code=abc");
+    expect(redirect as string | null).toContain("code=abc");
 
     vi.mocked(api.decideAuthTx).mockRejectedValueOnce(new Error("approve failed"));
     await act(async () => {

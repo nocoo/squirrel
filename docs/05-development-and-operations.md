@@ -13,24 +13,24 @@ bun run dev             # 启动 Vite + Worker 本地服务 (https://squirrel.de
 - 每日开发使用 `.cloudflare/state`，默认本地身份 `developer@example.test`。
 - 禁止在未授权时使用生产环境或本地状态运行测试。
 
-## 2. 质量体系（对接 `base-ci v2026.20`）
+## 2. 质量体系（对接 `base-ci v2026.28`）
 
 项目采用 12 槽位质量门禁（定义见 [.github/workflows/quality-slots.yml](file:///Users/nocoo/workspace/personal/squirrel/.github/workflows/quality-slots.yml)）：
 
-| 槽位            | 命令                                                             | 说明                                                                              |
-| :-------------- | :--------------------------------------------------------------- | :-------------------------------------------------------------------------------- |
-| S1 Types        | `bun run typecheck`                                              | 生成 `.cloudflare/types/index.d.ts` 并对 App / Worker / Tests 执行 `tsc --noEmit` |
-| S2 Lint         | `bun run lint`                                                   | Biome check-only，0 error / 0 warning                                             |
-| S3 Workflow     | `actionlint -shellcheck= -pyflakes=`                             | 校验 GitHub Actions 与 40 位 SHA 钉选                                             |
-| G1 Secrets      | `gitleaks dir . --no-banner --redact --log-level error`          | 敏感信息扫描                                                                      |
-| G2 Dependencies | `osv-scanner scan --lockfile=bun.lock --config=osv-scanner.toml` | 依赖漏洞扫描                                                                      |
-| B1 Build        | `bun run build`                                                  | Vite + Cloudflare Worker 单次构建并上传 `b1-build`                                |
-| L1 Unit         | `bun run test:unit:coverage`                                     | `vitest` (`v8`) >= 80% 覆盖率（Models / ViewModels / Lib / Hooks）                |
-| L2 Runtime      | `bun run test:worker`                                            | 真实 Miniflare D1/KV 绑定单元测试（>= 80% `worker/src` 覆盖率）                   |
-| L3 Integration  | `bun run test:api`                                               | 隔离 Miniflare HTTP 协议与 OAuth/Bot/MCP 集成测试                                 |
-| L4 E2E          | `bun run test:e2e:bdd`                                           | Playwright 浏览器关键路径验证（隔离端口 `27067`）                                 |
-| P1 Package      | `bunx cf deploy --prebuilt --dry-run`                            | Worker 打包与部署预检                                                             |
-| Z1 Gate         | CI 汇总门禁                                                      | 收集 S1–P1 结果，`quality / Z1: Gate` 作为分支保护必需检查                        |
+| 槽位            | 命令                                                             | 说明                                                                                              |
+| :-------------- | :--------------------------------------------------------------- | :------------------------------------------------------------------------------------------------ |
+| S1 Types        | `bun run typecheck`                                              | 生成 `.cloudflare/types/index.d.ts` 并对 App / Worker / Tests 执行 `bun check --no-script`        |
+| S2 Lint         | `bun run format && bun run lint`                                 | `bun fmt --check --no-script` + `bun lint --no-script --max-warnings=0`（无 node_modules 依赖）  |
+| S3 Workflow     | `actionlint -shellcheck= -pyflakes=`                             | 校验 GitHub Actions 与 40 位 SHA 钉选                                                             |
+| G1 Secrets      | `gitleaks dir . --no-banner --redact --log-level error`          | 敏感信息扫描                                                                                      |
+| G2 Dependencies | `osv-scanner scan --lockfile=bun.lock --config=osv-scanner.toml` | 依赖漏洞扫描                                                                                      |
+| B1 Build        | `bun run build`                                                  | Vite + Cloudflare Worker 单次构建并上传 `b1-build`                                                |
+| L1 Unit         | `bun run test:unit:coverage`                                     | `bun test`（jsdom preload）+ `lcov_gate.ts` >= 90% 行/函数（Models / ViewModels / Lib / Hooks）   |
+| L2 Runtime      | `bun run test:worker`                                            | `bun test` + Miniflare D1/KV 绑定测试 + `lcov_gate.ts` >= 90% 行/函数（`worker/src`，含 L3 入口） |
+| L3 Integration  | `bun run test:api`                                               | `bun test` 隔离 Miniflare HTTP 协议与 OAuth/Bot/MCP 集成测试                                      |
+| L4 E2E          | `bun run test:e2e:bdd`                                           | Playwright 浏览器关键路径验证（隔离端口 `27067`）                                                 |
+| P1 Package      | `bunx cf deploy --prebuilt --dry-run`                            | Worker 打包与部署预检                                                                             |
+| Z1 Gate         | CI 汇总门禁                                                      | 收集 S1–P1 结果，`quality / Z1: Gate` 作为分支保护必需检查                                        |
 
 ## 3. 生产环境资源与部署清单
 

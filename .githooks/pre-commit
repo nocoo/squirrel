@@ -1,0 +1,66 @@
+#!/usr/bin/env bash
+# Zero-dependency pre-commit gate: staged fmt/lint, index-snapshot typecheck + tests, staged gitleaks.
+if [ -z "$BASH_VERSION" ]; then
+  exec bash "$0" "$@"
+fi
+
+set -euo pipefail
+HOOK_DIR="$(cd "$(dirname "$0")" && pwd)"
+source "$HOOK_DIR/../scripts/ensure-tools.sh"
+require_tool git "index snapshot"
+require_tool bun "fmt, lint, typecheck, and tests"
+require_tool gitleaks "secrets scanning"
+
+snapshot=
+cleanup() {
+  status=$?
+  trap - EXIT INT TERM HUP
+  if [ -n "$snapshot" ]; then
+    rm -rf "$snapshot" || :
+    snapshot=
+  fi
+  exit "$status"
+}
+trap cleanup EXIT
+trap "exit 130" INT
+trap "exit 143" TERM
+trap "exit 129" HUP
+
+repo=$(git rev-parse --show-toplevel)
+
+bun fmt --staged --no-script
+bun lint --staged --no-script --max-warnings=0
+gitleaks git --staged --no-banner --redact
+
+snapshot=$(mktemp -d "${TMPDIR:-/tmp}/squirrel-index-XXXXXX")
+git checkout-index --all --force --prefix="$snapshot/"
+
+if [ ! -d "$repo/node_modules" ]; then
+  echo "❌ pre-commit: node_modules is required (run bun install --frozen-lockfile)." >&2
+  exit 1
+fi
+if [ ! -f "$snapshot/package.json" ] || [ ! -f "$snapshot/bun.lock" ]; then
+  echo "❌ pre-commit: staged package.json and bun.lock are required in the index." >&2
+  exit 1
+fi
+if ! cmp -s "$snapshot/package.json" "$repo/package.json" || ! cmp -s "$snapshot/bun.lock" "$repo/bun.lock"; then
+  echo "❌ pre-commit: staged package.json/bun.lock must match the installed worktree copies." >&2
+  exit 1
+fi
+
+ln -s "$repo/node_modules" "$snapshot/node_modules"
+
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_PREFIX
+unset GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES
+export XDG_CACHE_HOME="$snapshot/.cache"
+export XDG_STATE_HOME="$snapshot/.cache"
+mkdir -p "$XDG_CACHE_HOME"
+
+(
+  cd "$snapshot"
+  bun run types
+  bun check --no-script
+  bun check --no-script -p worker/tsconfig.json
+  bun check --no-script -p tsconfig.tests.json
+  bun run test:unit
+)

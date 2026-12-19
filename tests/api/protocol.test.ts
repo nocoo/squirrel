@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "bun:test";
 import { accessJwtKit, createIsolatedWorker } from "./http-worker.js";
 
 const cleanups: (() => Promise<void>)[] = [];

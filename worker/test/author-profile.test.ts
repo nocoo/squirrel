@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "bun:test";
 import {
   AUTHOR_PROFILE_URL,
   fetchAuthorProfile,
@@ -30,42 +30,59 @@ describe("author-profile", () => {
     const email = "nocoo@hexly.ai";
     const expectedHash = await hashEmail(email);
 
-    const hitFetch = vi.fn<typeof fetch>(async () =>
+    const makeFetchMock = (impl: () => Promise<Response>) =>
+      vi.fn<(input: RequestInfo | URL, init?: RequestInit) => Promise<Response>>(impl);
+
+    const hitFetch = makeFetchMock(async () =>
       Response.json({ name: "Nocoo", avatar: "https://lizheng.blog/avatar.png" }),
     );
-    const hit = await fetchAuthorProfile(email, AUTHOR_PROFILE_URL, hitFetch);
+    const hit = await fetchAuthorProfile(
+      email,
+      AUTHOR_PROFILE_URL,
+      hitFetch as unknown as typeof fetch,
+    );
     expect(hit).toEqual({ name: "Nocoo", avatar: "https://lizheng.blog/avatar.png" });
     expect(hitFetch).toHaveBeenCalledTimes(1);
     const calledUrl = String(hitFetch.mock.calls[0]?.[0]);
     expect(calledUrl).toBe(`${AUTHOR_PROFILE_URL}?hash=${expectedHash}`);
     expect(calledUrl).not.toContain("nocoo");
 
-    const notFoundFetch = vi.fn<typeof fetch>(
-      async () => new Response("Not Found", { status: 404 }),
-    );
-    expect(await fetchAuthorProfile(email, AUTHOR_PROFILE_URL, notFoundFetch)).toEqual({
+    const notFoundFetch = makeFetchMock(async () => new Response("Not Found", { status: 404 }));
+    expect(
+      await fetchAuthorProfile(email, AUTHOR_PROFILE_URL, notFoundFetch as unknown as typeof fetch),
+    ).toEqual({
       name: null,
       avatar: null,
     });
 
-    const rateLimitFetch = vi.fn<typeof fetch>(
+    const rateLimitFetch = makeFetchMock(
       async () => new Response("Too Many Requests", { status: 429 }),
     );
-    expect(await fetchAuthorProfile(email, AUTHOR_PROFILE_URL, rateLimitFetch)).toEqual({
+    expect(
+      await fetchAuthorProfile(
+        email,
+        AUTHOR_PROFILE_URL,
+        rateLimitFetch as unknown as typeof fetch,
+      ),
+    ).toEqual({
       name: null,
       avatar: null,
     });
 
-    const badJsonFetch = vi.fn<typeof fetch>(async () => new Response("not-json", { status: 200 }));
-    expect(await fetchAuthorProfile(email, AUTHOR_PROFILE_URL, badJsonFetch)).toEqual({
+    const badJsonFetch = makeFetchMock(async () => new Response("not-json", { status: 200 }));
+    expect(
+      await fetchAuthorProfile(email, AUTHOR_PROFILE_URL, badJsonFetch as unknown as typeof fetch),
+    ).toEqual({
       name: null,
       avatar: null,
     });
 
-    const failFetch = vi.fn<typeof fetch>(async () => {
+    const failFetch = makeFetchMock(async () => {
       throw new Error("timeout");
     });
-    expect(await fetchAuthorProfile(email, AUTHOR_PROFILE_URL, failFetch)).toEqual({
+    expect(
+      await fetchAuthorProfile(email, AUTHOR_PROFILE_URL, failFetch as unknown as typeof fetch),
+    ).toEqual({
       name: null,
       avatar: null,
     });

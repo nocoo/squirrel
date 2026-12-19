@@ -1,6 +1,6 @@
 import { Hono } from "hono";
 import { exportJWK, generateKeyPair, SignJWT } from "jose";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "bun:test";
 import { resolveBotBearerToken } from "../src/auth/bot-token";
 import {
   cfAccessMiddleware,

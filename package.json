@@ -3,7 +3,7 @@
   "version": "0.1.4",
   "private": true,
   "type": "module",
-  "packageManager": "bun@1.4.0",
+  "packageManager": "bun@1.5.0",
   "engines": {
     "node": "^22.23.4 || ^24.22.1 || >=26.0.0"
   },
@@ -15,25 +15,27 @@
     "dev": "cf dev --mode local -- --host 127.0.0.1",
     "build": "cf build",
     "preview": "vite preview --host 127.0.0.1",
-    "lint": "biome check --no-errors-on-unmatched --error-on-warnings --max-diagnostics=500 .",
-    "lint:fix": "biome check --write --no-errors-on-unmatched --error-on-warnings --max-diagnostics=500 .",
+    "lint": "bun lint --no-script --max-warnings=0",
+    "lint:fix": "bun lint --no-script --fix",
+    "format": "bun fmt --check --no-script",
+    "format:write": "bun fmt --no-script",
+    "check": "bun fmt --check --no-script && bun lint --no-script --max-warnings=0 && bun run typecheck",
     "types": "cf workers types",
-    "typecheck:worker": "tsc --noEmit -p worker/tsconfig.json",
-    "typecheck:tests": "tsc --noEmit -p tsconfig.tests.json",
-    "typecheck": "bun run types && tsc --noEmit && bun run typecheck:worker && bun run typecheck:tests",
-    "test": "vitest run",
-    "test:unit": "vitest run",
-    "test:unit:coverage": "vitest run --coverage",
-    "test:watch": "vitest",
-    "test:worker": "vitest run --config worker/vitest.config.ts --coverage",
-    "test:api": "vitest run --config vitest.api.config.ts",
+    "typecheck:worker": "bun check --no-script -p worker/tsconfig.json",
+    "typecheck:tests": "bun check --no-script -p tsconfig.tests.json",
+    "typecheck": "bun run types && bun check --no-script && bun run typecheck:worker && bun run typecheck:tests",
+    "test": "bun run test:unit",
+    "test:unit": "bun test --preload ./src/test/setup-dom-globals.ts src",
+    "test:unit:coverage": "bun test --preload ./src/test/setup-dom-globals.ts --coverage --coverage-reporter=text --coverage-reporter=lcov --coverage-dir=coverage src",
+    "test:watch": "bun test --watch --preload ./src/test/setup-dom-globals.ts src",
+    "test:worker": "bun test --preload ./worker/test/preload.ts --coverage --coverage-reporter=text --coverage-reporter=lcov --coverage-dir=worker/coverage worker/test",
+    "test:api": "bun test tests/api",
     "test:e2e:bdd": "bunx playwright test",
     "db:migrate": "cf d1 migrations apply 00000000-0000-4000-8000-000000000001 --local --mode local --dir worker/migrations",
     "db:seed": "bun scripts/seed-local.ts",
     "deploy": "bun scripts/deploy.ts",
     "deploy:check": "bun run build && cf deploy --prebuilt --dry-run",
-    "verify:production": "bun scripts/verify-deployment.ts",
-    "prepare": "husky"
+    "verify:production": "bun scripts/verify-deployment.ts"
   },
   "dependencies": {
     "@cloudflare/workers-oauth-provider": "1.4.2",
@@ -50,36 +52,24 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.10",
     "@cloudflare/vite-plugin": "2.0.3",
     "@cloudflare/workers-types": "5.20261203.1",
     "@playwright/test": "1.65.2",
     "@tailwindcss/vite": "4.3.5",
-    "@testing-library/jest-dom": "7.0.1",
     "@testing-library/react": "16.3.3",
+    "@types/bun": "1.5.0",
     "@types/node": "26.6.12",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.3.1",
-    "@vitest/coverage-v8": "5.1.2",
     "cf": "1.1.0",
     "esbuild": "0.28.2",
-    "husky": "^9.1.7",
     "jsdom": "31.0.1",
-    "lint-staged": "17.7.0",
     "miniflare": "5.20261208.1",
     "tailwindcss": "4.3.5",
-    "typescript": "7.0.2",
-    "vite": "8.4.2",
-    "vitest": "5.1.2"
-  },
-  "lint-staged": {
-    "*.{ts,tsx,mts,cts,js,jsx,mjs,cjs,json}": [
-      "biome check --no-errors-on-unmatched --error-on-warnings --max-diagnostics=500 --staged"
-    ]
+    "vite": "8.4.2"
   },
   "trustedDependencies": [
-    "@biomejs/biome",
     "esbuild",
     "workerd"
   ]

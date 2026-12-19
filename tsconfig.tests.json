@@ -1,9 +1,16 @@
 {
   "extends": "./tsconfig.json",
   "compilerOptions": {
-    "types": ["node", "@cloudflare/workers-types"],
+    "types": ["bun", "node", "@cloudflare/workers-types"],
     "incremental": false
   },
-  "include": ["tests/**/*.ts", "worker/test/**/*.ts", ".cloudflare/types/index.d.ts"],
+  "include": [
+    "src/**/*.test.ts",
+    "src/**/*.test.tsx",
+    "src/test/**/*.ts",
+    "tests/**/*.ts",
+    "worker/test/**/*.ts",
+    ".cloudflare/types/index.d.ts"
+  ],
   "exclude": ["node_modules"]
 }

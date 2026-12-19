@@ -1,6 +1,6 @@
 import { AuthorizationError } from "@cloudflare/workers-oauth-provider";
 import { Hono } from "hono";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "bun:test";
 import { handleAuthorizeGet, handleAuthTxDecision, handleGetAuthTx } from "../src/auth/authorize";
 import type { WorkerBindings } from "../src/types";
 import { createWorkerTestHarness } from "./miniflare-env";

@@ -28,7 +28,7 @@ function buildDefaultApp() {
   });
 
   app.get("/api/live", async (c) => {
-    let connected = false;
+    let connected: boolean;
     try {
       await c.env.DB.prepare("SELECT 1").first();
       connected = true;

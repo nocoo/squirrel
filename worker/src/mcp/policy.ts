@@ -88,8 +88,7 @@ export function filterAccessibleSecrets(
 }
 
 export type SecretReadEvaluation =
-  | { ok: true }
-  | { ok: false; decision: AuditDecision; errorCode: string; message: string };
+  { ok: true } | { ok: false; decision: AuditDecision; errorCode: string; message: string };
 
 export function evaluateSecretRead(
   policy: ClientPolicyRecord | null,

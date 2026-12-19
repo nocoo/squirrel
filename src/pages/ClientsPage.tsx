@@ -497,9 +497,7 @@ export default function ClientsPage() {
                       setCreateForm((prev) => ({
                         ...prev,
                         tokenEndpointAuthMethod: value as
-                          | "client_secret_post"
-                          | "client_secret_basic"
-                          | "none",
+                          "client_secret_post" | "client_secret_basic" | "none",
                       }))
                     }
                     options={AUTH_METHOD_OPTIONS}

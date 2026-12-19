@@ -40,7 +40,6 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
     document.title = `${title} · Squirrel`;
   }, [title]);
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: pathname triggers close on route change
   useEffect(() => {
     setMobileOpen(false);
   }, [pathname]);
