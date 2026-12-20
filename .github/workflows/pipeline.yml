@@ -36,7 +36,7 @@ jobs:
       artifact-name: b1-build
       artifact-path: .cloudflare/output
       deploy-cli: cf
-      cf-version: "1.0.0"
+      cf-version: "1.2.0"
       d1-migrations: true
       d1-command: "d1 migrations apply 47120ece-5886-42a6-9382-72b3d907fcda --dir worker/migrations"
       deploy-script: bun run deploy
