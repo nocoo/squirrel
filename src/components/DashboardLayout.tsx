@@ -1,10 +1,10 @@
-import { ContentIsland, SidebarDrawer, Skeleton } from "@nocoo/basalt";
+import { ContentIsland, SidebarDrawer, SidebarProvider, Skeleton } from "@nocoo/basalt";
 import { AppHeader, AppHeaderMenuButton, ProjectLinks } from "@nocoo/basalt/components/app-header";
 import { AppMain, AppShell, AppSkipLink } from "@nocoo/basalt/components/app-shell";
 import { ThemeToggle } from "@nocoo/basalt/components/theme-toggle";
 import { type ReactNode, Suspense, useEffect, useId, useRef, useState } from "react";
 import { useLocation } from "react-router";
-import { AppSidebar, PersistedSidebarProvider } from "@/components/AppSidebar";
+import { AppSidebar } from "@/components/AppSidebar";
 import { useIsMobile } from "@/hooks/use-mobile";
 
 export const PAGE_TITLES: Record<string, string> = {
@@ -55,9 +55,9 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
       <AppSkipLink href="#main-content">跳至主内容</AppSkipLink>
 
       {!isMobile && (
-        <PersistedSidebarProvider>
+        <SidebarProvider storageKey="squirrel:sidebar-collapsed">
           <AppSidebar ariaLabel="主导航" />
-        </PersistedSidebarProvider>
+        </SidebarProvider>
       )}
 
       {isMobile && (

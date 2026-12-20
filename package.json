@@ -40,7 +40,7 @@
   "dependencies": {
     "@cloudflare/workers-oauth-provider": "1.4.2",
     "@modelcontextprotocol/sdk": "1.32.2",
-    "@nocoo/basalt": "^3.6.3",
+    "@nocoo/basalt": "^3.7.0",
     "clsx": "^2.1.1",
     "hono": "4.13.23",
     "jose": "6.3.1",
