@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.1.6 - 2026-12-20
+
+### Changed
+- Upgrade `@nocoo/basalt` from `3.6.3` to `3.7.0` (along with its pinned `@radix-ui/*`, `cmdk`, and `tailwind-merge` transitive updates).
+- Remove the `[data-slot="sheet-close"]` CSS hide workaround from `src/app/globals.css` while keeping `SidebarToggle mode="dismiss"`.
+- Adopt `<SidebarProvider storageKey="squirrel:sidebar-collapsed">`, `<SidebarSearch registerShortcut shortcut="⌘K">`, and structured `SidebarItem` rows inside `SidebarGroup`, removing `PersistedSidebarProvider`, custom `⌘K` listener, and manual `railCollapsed` branch.
+
 ## v0.1.5 - 2026-12-19
 
 ### Changed
