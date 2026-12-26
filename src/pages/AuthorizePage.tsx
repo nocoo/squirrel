@@ -78,7 +78,7 @@ export default function AuthorizePage() {
                   height={36}
                   className="shrink-0 rounded-basalt-md"
                 />
-                <div className="min-w-0 space-y-basalt-space-xs">
+                <div className="min-w-0 space-y-basalt-space-sm">
                   <h1 className="font-basalt-display text-basalt-3xl font-semibold leading-basalt-tight text-basalt-foreground">
                     Squirrel 授权确认
                   </h1>
@@ -89,8 +89,8 @@ export default function AuthorizePage() {
               </div>
             </LayerCard.Header>
 
-            <LayerCard.Body>
-              {loading ? (
+            {loading ? (
+              <LayerCard.Body>
                 <div
                   role="status"
                   aria-label="正在加载授权请求..."
@@ -104,31 +104,33 @@ export default function AuthorizePage() {
                     <Skeleton width={104} height={34} />
                   </div>
                 </div>
-              ) : !tx ? (
-                <LayerCard.Empty
-                  icon={
-                    <AlertTriangle
-                      className="size-basalt-icon-display text-basalt-warning"
-                      strokeWidth={1.5}
-                    />
-                  }
-                  title="无法完成授权"
-                  description={error ?? "授权请求不存在或已过期"}
-                  action={
-                    <div className="flex flex-wrap items-center justify-center gap-basalt-space-lg">
-                      <LinkButton href="/admin" variant="outline" size="sm">
-                        前往管理后台
-                      </LinkButton>
-                      {txId && (
-                        <Button type="button" size="sm" onClick={() => void reload()}>
-                          重试
-                        </Button>
-                      )}
-                    </div>
-                  }
-                />
-              ) : (
-                <form onSubmit={handleApprove} className="space-y-basalt-layout-lg">
+              </LayerCard.Body>
+            ) : !tx ? (
+              <LayerCard.Empty
+                icon={
+                  <AlertTriangle
+                    className="size-basalt-icon-display text-basalt-warning"
+                    strokeWidth={1.5}
+                  />
+                }
+                title="无法完成授权"
+                description={error ?? "授权请求不存在或已过期"}
+                action={
+                  <div className="flex flex-wrap items-center justify-center gap-basalt-space-lg">
+                    <LinkButton href="/admin" variant="outline" size="sm">
+                      前往管理后台
+                    </LinkButton>
+                    {txId && (
+                      <Button type="button" size="sm" onClick={() => void reload()}>
+                        重试
+                      </Button>
+                    )}
+                  </div>
+                }
+              />
+            ) : (
+              <>
+                <LayerCard.Well outlined>
                   <div className="space-y-basalt-layout-sm">
                     <div className="flex flex-wrap items-center justify-between gap-basalt-space-lg">
                       <Text className="text-basalt-lg font-semibold">{tx.clientName}</Text>
@@ -136,80 +138,82 @@ export default function AuthorizePage() {
                         {tx.scopes.join(" ") || "secrets:list secrets:read"}
                       </Badge>
                     </div>
-                    <LayerCard.Well className="p-basalt-card-sm">
-                      <DescriptionList columns={2}>
-                        <DescriptionList.Item term="Client ID">
-                          <span className="font-mono text-basalt-sm">{tx.clientId}</span>
-                        </DescriptionList.Item>
-                        <DescriptionList.Item term="回调域名">
-                          <span className="font-mono text-basalt-sm font-medium">
-                            {tx.redirectHost}
-                          </span>
-                        </DescriptionList.Item>
-                        <DescriptionList.Item term="回调地址" className="sm:col-span-2">
-                          <span className="break-all font-mono text-basalt-xs text-basalt-muted-foreground">
-                            {tx.redirectUri}
-                          </span>
-                        </DescriptionList.Item>
-                      </DescriptionList>
-                    </LayerCard.Well>
+                    <DescriptionList columns={2}>
+                      <DescriptionList.Item term="Client ID">
+                        <span className="font-mono text-basalt-sm">{tx.clientId}</span>
+                      </DescriptionList.Item>
+                      <DescriptionList.Item term="回调域名">
+                        <span className="font-mono text-basalt-sm font-medium">
+                          {tx.redirectHost}
+                        </span>
+                      </DescriptionList.Item>
+                      <DescriptionList.Item term="回调地址" className="sm:col-span-2">
+                        <span className="break-all font-mono text-basalt-xs text-basalt-muted-foreground">
+                          {tx.redirectUri}
+                        </span>
+                      </DescriptionList.Item>
+                    </DescriptionList>
                   </div>
+                </LayerCard.Well>
 
-                  {tx.redirectIsLoopback && (
-                    <Banner
-                      tone="warning"
-                      size="sm"
-                      icon={<AlertTriangle className="size-basalt-icon-lg" strokeWidth={1.5} />}
-                      title="本地回环回调"
-                      description="该客户端请求将授权码回调至本机回环端口（localhost / 127.0.0.1），请确认是由你本机 CLI 或 IDE 发起。"
+                <LayerCard.Body>
+                  <form onSubmit={handleApprove} className="space-y-basalt-layout-lg">
+                    {tx.redirectIsLoopback && (
+                      <Banner
+                        tone="warning"
+                        size="sm"
+                        icon={<AlertTriangle className="size-basalt-icon-lg" strokeWidth={1.5} />}
+                        title="本地回环回调"
+                        description="该客户端请求将授权码回调至本机回环端口（localhost / 127.0.0.1），请确认是由你本机 CLI 或 IDE 发起。"
+                      />
+                    )}
+
+                    {error && (
+                      <Banner tone="danger" size="sm" title="授权操作失败" description={error} />
+                    )}
+
+                    <Field label="为该消费方命名" htmlFor="auth-display-name">
+                      <Input
+                        id="auth-display-name"
+                        value={displayName}
+                        onChange={(e) => setDisplayName(e.target.value)}
+                        placeholder="例如：Gemini 个人账号 / Claude Code M4"
+                        required
+                      />
+                    </Field>
+
+                    <ScopeSelector
+                      idPrefix="auth"
+                      folders={tx.folders}
+                      secrets={tx.secrets}
+                      allowAll={allowAll}
+                      onAllowAllChange={setAllowAll}
+                      allowedFolderIds={allowedFolderIds}
+                      onAllowedFolderIdsChange={setAllowedFolderIds}
+                      allowedSecretIds={allowedSecretIds}
+                      onAllowedSecretIdsChange={setAllowedSecretIds}
+                      allowPlaintextRead={allowPlaintextRead}
+                      onAllowPlaintextReadChange={setAllowPlaintextRead}
                     />
-                  )}
 
-                  {error && (
-                    <Banner tone="danger" size="sm" title="授权操作失败" description={error} />
-                  )}
-
-                  <Field label="为该消费方命名" htmlFor="auth-display-name">
-                    <Input
-                      id="auth-display-name"
-                      value={displayName}
-                      onChange={(e) => setDisplayName(e.target.value)}
-                      placeholder="例如：Gemini 个人账号 / Claude Code M4"
-                      required
-                    />
-                  </Field>
-
-                  <ScopeSelector
-                    idPrefix="auth"
-                    folders={tx.folders}
-                    secrets={tx.secrets}
-                    allowAll={allowAll}
-                    onAllowAllChange={setAllowAll}
-                    allowedFolderIds={allowedFolderIds}
-                    onAllowedFolderIdsChange={setAllowedFolderIds}
-                    allowedSecretIds={allowedSecretIds}
-                    onAllowedSecretIdsChange={setAllowedSecretIds}
-                    allowPlaintextRead={allowPlaintextRead}
-                    onAllowPlaintextReadChange={setAllowPlaintextRead}
-                  />
-
-                  <div className="flex items-center justify-end gap-basalt-space-lg pt-basalt-space-lg">
-                    <Button
-                      type="button"
-                      variant="outline"
-                      disabled={submitting}
-                      onClick={() => void handleDeny()}
-                    >
-                      拒绝授权
-                    </Button>
-                    <Button type="submit" disabled={submitting}>
-                      <ShieldCheck className="size-basalt-icon-lg" strokeWidth={1.5} />
-                      {submitting ? "正在提交..." : "批准授权"}
-                    </Button>
-                  </div>
-                </form>
-              )}
-            </LayerCard.Body>
+                    <div className="flex items-center justify-end gap-basalt-space-lg pt-basalt-space-lg">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        disabled={submitting}
+                        onClick={() => void handleDeny()}
+                      >
+                        拒绝授权
+                      </Button>
+                      <Button type="submit" disabled={submitting}>
+                        <ShieldCheck className="size-basalt-icon-lg" strokeWidth={1.5} />
+                        {submitting ? "正在提交..." : "批准授权"}
+                      </Button>
+                    </div>
+                  </form>
+                </LayerCard.Body>
+              </>
+            )}
           </LayerCard>
         </div>
       </main>

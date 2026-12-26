@@ -1,4 +1,13 @@
-import { Badge, Checkbox, Label, LayerCard, ScrollArea, Switch, Text } from "@nocoo/basalt";
+import {
+  Badge,
+  Checkbox,
+  Label,
+  LayerCard,
+  ScrollArea,
+  Separator,
+  Switch,
+  Text,
+} from "@nocoo/basalt";
 import { Banner } from "@nocoo/basalt/components/banner";
 import { TagBadge } from "@nocoo/basalt/components/tag-badge";
 import { AlertTriangle } from "@nocoo/basalt/icons";
@@ -50,39 +59,46 @@ export function ScopeSelector({
 }: ScopeSelectorProps) {
   return (
     <div className="space-y-basalt-layout">
-      <LayerCard.Well className="divide-y divide-basalt-border p-0">
-        <div className="flex items-center justify-between gap-basalt-layout p-basalt-card-sm">
-          <div className="space-y-basalt-space-xs">
-            <Label htmlFor={`${idPrefix}-allow-plaintext`} className="text-basalt-base font-medium">
-              允许读取明文密钥（get_secret）
-            </Label>
-            <Text className="text-basalt-sm text-basalt-muted-foreground">
-              关闭后该消费方仅能调用 list_secrets / search_secrets 查看元数据
-            </Text>
+      <LayerCard outlined>
+        <div className="space-y-basalt-layout-sm">
+          <div className="flex items-center justify-between gap-basalt-layout">
+            <div className="space-y-basalt-space-sm">
+              <Label
+                htmlFor={`${idPrefix}-allow-plaintext`}
+                className="text-basalt-base font-medium"
+              >
+                允许读取明文密钥（get_secret）
+              </Label>
+              <Text className="text-basalt-sm text-basalt-muted-foreground">
+                关闭后该消费方仅能调用 list_secrets / search_secrets 查看元数据
+              </Text>
+            </div>
+            <Switch
+              id={`${idPrefix}-allow-plaintext`}
+              checked={allowPlaintextRead}
+              onCheckedChange={onAllowPlaintextReadChange}
+            />
           </div>
-          <Switch
-            id={`${idPrefix}-allow-plaintext`}
-            checked={allowPlaintextRead}
-            onCheckedChange={onAllowPlaintextReadChange}
-          />
-        </div>
 
-        <div className="flex items-center justify-between gap-basalt-layout p-basalt-card-sm">
-          <div className="space-y-basalt-space-xs">
-            <Label htmlFor={`${idPrefix}-allow-all`} className="text-basalt-base font-medium">
-              授予全部密钥权限（*）
-            </Label>
-            <Text className="text-basalt-sm text-basalt-muted-foreground">
-              开启后可访问所有文件夹及未来新增的全部密钥
-            </Text>
+          <Separator />
+
+          <div className="flex items-center justify-between gap-basalt-layout">
+            <div className="space-y-basalt-space-sm">
+              <Label htmlFor={`${idPrefix}-allow-all`} className="text-basalt-base font-medium">
+                授予全部密钥权限（*）
+              </Label>
+              <Text className="text-basalt-sm text-basalt-muted-foreground">
+                开启后可访问所有文件夹及未来新增的全部密钥
+              </Text>
+            </div>
+            <Switch
+              id={`${idPrefix}-allow-all`}
+              checked={allowAll}
+              onCheckedChange={onAllowAllChange}
+            />
           </div>
-          <Switch
-            id={`${idPrefix}-allow-all`}
-            checked={allowAll}
-            onCheckedChange={onAllowAllChange}
-          />
         </div>
-      </LayerCard.Well>
+      </LayerCard>
 
       {allowAll ? (
         <Banner
@@ -94,11 +110,11 @@ export function ScopeSelector({
         />
       ) : (
         <div className="grid gap-basalt-layout md:grid-cols-2">
-          <LayerCard padding="sm" outlined>
+          <LayerCard outlined>
             <LayerCard.Header>
-              <div className="min-w-0 space-y-basalt-space-xs">
+              <div className="min-w-0 space-y-basalt-space-sm">
                 <LayerCard.Title>按文件夹授权</LayerCard.Title>
-                <LayerCard.Description className="text-basalt-sm">
+                <LayerCard.Description>
                   已选 {allowedFolderIds.length} 个（包含文件夹内动态新增密钥）
                 </LayerCard.Description>
               </div>
@@ -149,11 +165,11 @@ export function ScopeSelector({
             </LayerCard.Body>
           </LayerCard>
 
-          <LayerCard padding="sm" outlined>
+          <LayerCard outlined>
             <LayerCard.Header>
-              <div className="min-w-0 space-y-basalt-space-xs">
+              <div className="min-w-0 space-y-basalt-space-sm">
                 <LayerCard.Title>按单个密钥授权</LayerCard.Title>
-                <LayerCard.Description className="text-basalt-sm">
+                <LayerCard.Description>
                   已选 {allowedSecretIds.length} 个（叠加授权独立密钥）
                 </LayerCard.Description>
               </div>

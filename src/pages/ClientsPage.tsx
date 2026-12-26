@@ -273,16 +273,18 @@ export default function ClientsPage() {
           {Array.from({ length: 4 }, (_, idx) => (
             <LayerCard key={idx}>
               <LayerCard.Header>
-                <div className="min-w-0 space-y-basalt-space-xs">
+                <div className="min-w-0 space-y-basalt-space-sm">
                   <Skeleton width={160} height={18} />
                   <Skeleton width={120} height={14} />
                 </div>
               </LayerCard.Header>
-              <LayerCard.Body className="space-y-basalt-layout-sm">
-                <Skeleton variant="block" height={92} />
-                <div className="flex justify-end gap-basalt-space-lg">
-                  <Skeleton width={88} height={28} />
-                  <Skeleton width={72} height={28} />
+              <LayerCard.Body>
+                <div className="space-y-basalt-layout-sm">
+                  <Skeleton variant="block" height={92} />
+                  <div className="flex justify-end gap-basalt-space-lg">
+                    <Skeleton width={88} height={28} />
+                    <Skeleton width={72} height={28} />
+                  </div>
                 </div>
               </LayerCard.Body>
             </LayerCard>
@@ -308,13 +310,13 @@ export default function ClientsPage() {
               <LayerCard key={client.clientId}>
                 <LayerCard.Header>
                   <div className="flex w-full items-start justify-between gap-basalt-layout-sm">
-                    <div className="min-w-0 space-y-basalt-space-xs">
+                    <div className="min-w-0 space-y-basalt-space-sm">
                       <LayerCard.Title className="truncate">{client.displayName}</LayerCard.Title>
-                      <LayerCard.Description className="truncate font-mono text-basalt-sm">
+                      <LayerCard.Description className="truncate font-mono">
                         {client.clientId}
                       </LayerCard.Description>
                     </div>
-                    <div className="flex shrink-0 items-center gap-basalt-space-md">
+                    <div className="flex shrink-0 items-center gap-basalt-space-lg">
                       <Badge tone="neutral" variant="outline">
                         {getRegistrationTypeLabel(client.registrationType)}
                       </Badge>
@@ -324,34 +326,32 @@ export default function ClientsPage() {
                     </div>
                   </div>
                 </LayerCard.Header>
-                <LayerCard.Body>
-                  <LayerCard.Well className="p-basalt-card-sm">
-                    <DescriptionList columns={2} className="text-basalt-sm">
-                      <DescriptionList.Item term="授权范围">
-                        <span className="font-medium">{summarizeClientScope(client)}</span>
+                <LayerCard.Well>
+                  <DescriptionList columns={2} className="text-basalt-sm">
+                    <DescriptionList.Item term="授权范围">
+                      <span className="font-medium">{summarizeClientScope(client)}</span>
+                    </DescriptionList.Item>
+                    <DescriptionList.Item term="明文读取">
+                      <span>{client.allowPlaintextRead ? "允许 get_secret" : "仅元数据"}</span>
+                    </DescriptionList.Item>
+                    <DescriptionList.Item term="累计调用">
+                      <span className="tabular-nums">{client.callCount} 次</span>
+                    </DescriptionList.Item>
+                    <DescriptionList.Item term="最近使用">
+                      <span className="tabular-nums">{formatDateTime(client.lastUsedAt)}</span>
+                    </DescriptionList.Item>
+                    {client.tokenPreview && (
+                      <DescriptionList.Item term="Token 掩码">
+                        <span className="font-mono">{client.tokenPreview}</span>
                       </DescriptionList.Item>
-                      <DescriptionList.Item term="明文读取">
-                        <span>{client.allowPlaintextRead ? "允许 get_secret" : "仅元数据"}</span>
+                    )}
+                    {client.expiresAt && (
+                      <DescriptionList.Item term="有效期">
+                        <span className="tabular-nums">{client.expiresAt.slice(0, 10)}</span>
                       </DescriptionList.Item>
-                      <DescriptionList.Item term="累计调用">
-                        <span className="tabular-nums">{client.callCount} 次</span>
-                      </DescriptionList.Item>
-                      <DescriptionList.Item term="最近使用">
-                        <span className="tabular-nums">{formatDateTime(client.lastUsedAt)}</span>
-                      </DescriptionList.Item>
-                      {client.tokenPreview && (
-                        <DescriptionList.Item term="Token 掩码">
-                          <span className="font-mono">{client.tokenPreview}</span>
-                        </DescriptionList.Item>
-                      )}
-                      {client.expiresAt && (
-                        <DescriptionList.Item term="有效期">
-                          <span className="tabular-nums">{client.expiresAt.slice(0, 10)}</span>
-                        </DescriptionList.Item>
-                      )}
-                    </DescriptionList>
-                  </LayerCard.Well>
-                </LayerCard.Body>
+                    )}
+                  </DescriptionList>
+                </LayerCard.Well>
                 <LayerCard.Footer>
                   {client.status !== "revoked" ? (
                     <>
@@ -368,7 +368,7 @@ export default function ClientsPage() {
                         <DropdownMenuTrigger asChild>
                           <Button
                             type="button"
-                            variant="outline"
+                            variant="ghost"
                             size="icon-sm"
                             aria-label={`更多操作 ${client.displayName}`}
                           >

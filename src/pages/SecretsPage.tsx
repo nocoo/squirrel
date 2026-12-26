@@ -555,7 +555,7 @@ export default function SecretsPage() {
                     {Array.from({ length: 6 }, (_, idx) => (
                       <TableRow key={idx}>
                         <TableCell>
-                          <div className="space-y-basalt-space-xs">
+                          <div className="space-y-basalt-space-sm">
                             <Skeleton width={120} height={14} />
                             <Skeleton width={96} height={12} />
                           </div>
@@ -596,7 +596,6 @@ export default function SecretsPage() {
                       新增密钥
                     </Button>
                   }
-                  className="p-basalt-card-lg"
                 />
               ) : (
                 <LayerCard.Empty
@@ -607,12 +606,11 @@ export default function SecretsPage() {
                       清除筛选
                     </Button>
                   }
-                  className="p-basalt-card-lg"
                 />
               )
             ) : (
               <div className="w-full overflow-x-auto">
-                <Table className="[&_td]:px-basalt-space-lg [&_th]:px-basalt-space-lg [&_td:first-child]:ps-basalt-table-x [&_th:first-child]:ps-basalt-table-x [&_td:last-child]:pe-basalt-table-x [&_th:last-child]:pe-basalt-table-x">
+                <Table>
                   <TableHeader>
                     <TableRow>
                       <TableHead aria-sort={ariaSortFor(sortKey, sortDir, "name")}>
@@ -692,7 +690,7 @@ export default function SecretsPage() {
                             {item.maskedPreview}
                           </TableCell>
                           <TableCell>
-                            <div className="flex flex-col items-start gap-basalt-space-xs">
+                            <div className="flex flex-col items-start gap-basalt-space-sm">
                               <Badge
                                 tone={item.isEnabled ? "success" : "neutral"}
                                 variant="soft"
