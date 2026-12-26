@@ -13,6 +13,15 @@ import {
 import { PageHeader } from "@nocoo/basalt/components/page-header";
 import { SectionRule } from "@nocoo/basalt/components/section-rule";
 import { StatCard, StatGrid } from "@nocoo/basalt/components/stat-card";
+import {
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@nocoo/basalt/components/table";
 import { Activity, Bot, KeyRound, RefreshCw, ShieldAlert } from "@nocoo/basalt/icons";
 import {
   Bar,
@@ -176,25 +185,27 @@ export default function DashboardPage() {
               size="md"
               summary={`共 ${summary?.totalCalls ?? 0} 次调用，放行 ${summary?.allowedCalls ?? 0} 次，拒绝 ${summary?.deniedCalls ?? 0} 次。`}
               dataAlternative={
-                <table className="sr-only">
-                  <caption>近 {days} 天每日调用明细</caption>
-                  <thead>
-                    <tr>
-                      <th scope="col">日期</th>
-                      <th scope="col">放行</th>
-                      <th scope="col">拒绝</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {chartData.map((point) => (
-                      <tr key={point.date}>
-                        <td>{point.date}</td>
-                        <td>{point.allowed}</td>
-                        <td>{point.denied}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+                <div className="sr-only">
+                  <Table>
+                    <TableCaption>近 {days} 天每日调用明细</TableCaption>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead scope="col">日期</TableHead>
+                        <TableHead scope="col">放行</TableHead>
+                        <TableHead scope="col">拒绝</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {chartData.map((point) => (
+                        <TableRow key={point.date}>
+                          <TableCell>{point.date}</TableCell>
+                          <TableCell>{point.allowed}</TableCell>
+                          <TableCell>{point.denied}</TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </div>
               }
               legend={
                 <ChartLegend
