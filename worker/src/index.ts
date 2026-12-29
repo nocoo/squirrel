@@ -3,7 +3,6 @@ import OAuthProvider, {
   insufficientScope,
 } from "@cloudflare/workers-oauth-provider";
 import { Hono } from "hono";
-import pkg from "../../package.json";
 import { adminRoutes } from "./admin/routes";
 import { handleAuthorizeGet } from "./auth/authorize";
 import { resolveBotBearerToken } from "./auth/bot-token";
@@ -11,6 +10,7 @@ import { cfAccessMiddleware, enforceOriginMiddleware } from "./auth/cf-access";
 import { dcrClientRegistrationCheck } from "./auth/dcr-guard";
 import { getClientPolicy, purgeExpiredAuditLogs } from "./lib/db";
 import { getPublicOrigin } from "./lib/env";
+import { handleLive } from "./live";
 import { handleMcpRequest } from "./mcp/server";
 import type { McpCallerContext, OAuthProps, WorkerBindings } from "./types";
 
@@ -25,26 +25,6 @@ function buildDefaultApp() {
   app.get("/", (c) => {
     const origin = getPublicOrigin(c.req.raw, c.env);
     return Response.redirect(`${origin}/admin`, 302);
-  });
-
-  app.get("/api/live", async (c) => {
-    let connected: boolean;
-    try {
-      await c.env.DB.prepare("SELECT 1").first();
-      connected = true;
-    } catch {
-      connected = false;
-    }
-    return c.json(
-      {
-        status: connected ? "ok" : "degraded",
-        service: "squirrel",
-        version: pkg.version,
-        storage: "d1",
-        database: { connected },
-      },
-      connected ? 200 : 503,
-    );
   });
 
   app.use("/authorize", cfAccessMiddleware);
@@ -234,6 +214,10 @@ async function handleRevokeAlias(
 export default {
   async fetch(request: Request, env: WorkerBindings, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
+    if (url.pathname === "/api/live" && request.method === "GET") {
+      return withSecurityHeaders(await handleLive(env), env);
+    }
+
     const origin = getPublicOrigin(request, env);
 
     // Serve both /.well-known/oauth-protected-resource and .../mcp for RFC 9728 compatibility.

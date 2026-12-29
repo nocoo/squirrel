@@ -10,23 +10,29 @@ if (response.status !== 200) {
   throw new Error(`Health endpoint returned ${response.status}`);
 }
 if (
+  response.headers.get("content-type")?.toLowerCase() !== "application/json; charset=utf-8" ||
+  response.headers.get("cache-control") !== "no-store" ||
+  response.headers.get("x-robots-tag") !== "noindex" ||
   response.headers.get("x-content-type-options") !== "nosniff" ||
   response.headers.get("x-frame-options") !== "DENY" ||
   response.headers.get("referrer-policy") !== "no-referrer"
 ) {
-  throw new Error("Missing expected security headers on /api/live");
+  throw new Error("Missing expected security or live headers on /api/live");
 }
 const health = (await response.json()) as {
   status?: string;
   version?: string;
   storage?: string;
   database?: { connected?: boolean };
+  checks?: { db?: string; kv?: string };
 };
 if (
   health.status !== "ok" ||
   health.version !== version ||
   health.storage !== "d1" ||
-  health.database?.connected !== true
+  health.database?.connected !== true ||
+  health.checks?.db !== "ok" ||
+  health.checks?.kv !== "ok"
 ) {
   throw new Error("Deployed health, version, or D1 connectivity does not match release");
 }

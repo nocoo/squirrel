@@ -32,6 +32,9 @@ describe("L3 HTTP Protocol & API Integration", () => {
 
     const liveRes = await fetch(`${w.origin}/api/live`);
     expect(liveRes.status).toBe(200);
+    expect(liveRes.headers.get("content-type")).toBe("application/json; charset=utf-8");
+    expect(liveRes.headers.get("cache-control")).toBe("no-store");
+    expect(liveRes.headers.get("x-robots-tag")).toBe("noindex");
     expect(liveRes.headers.get("x-content-type-options")).toBe("nosniff");
     expect(liveRes.headers.get("x-frame-options")).toBe("DENY");
     expect(liveRes.headers.get("referrer-policy")).toBe("no-referrer");
@@ -41,6 +44,7 @@ describe("L3 HTTP Protocol & API Integration", () => {
       service: "squirrel",
       storage: "d1",
       database: { connected: true },
+      checks: { db: "ok", kv: "ok" },
     });
 
     const noAuth = await fetch(`${w.origin}/api/admin/me`);

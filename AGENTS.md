@@ -15,7 +15,7 @@ Docs: [README](README.md) · [Docs](docs/README.md) · [OAuth/MCP](docs/03-oauth
 
 - UI and `docs/` are Chinese; use `@nocoo/basalt` controls, amber primary, L0–L3 matte surfaces, and `ChartFrame` + Recharts.
 - Management plane (`/admin*`, `/api/admin*`, `/authorize*`): CF Access JWT (`jose` JWKS), `Origin` check on mutations, `Cache-Control: no-store`.
-- Protocol plane (`/.well-known/*`, `/oauth/*`, `/mcp`, `/api/live`): bypass CF Access; unauth `POST /mcp` -> `401` + `WWW-Authenticate`, `GET` -> `405`.
+- Protocol plane (`/.well-known/*`, `/oauth/*`, `/mcp`, `/api/live`): bypass CF Access; unauth `POST /mcp` -> `401` + `WWW-Authenticate`, `GET` -> `405`. For `/api/live` and monitoring setup, use `system1-live`.
 - Encrypt secrets with AES-256-GCM (`MASTER_KEY`, `secret.id` AAD, 12-byte IV); store bot tokens (`sq_live_...`) only as SHA-256 hashes.
 - Prod `cloudflare.config.ts`: keep `LOCAL_USER_EMAIL` empty, `workersDev`/`previewUrls` false, and retain prod `squirrel-db` (`47120ece-5886-42a6-9382-72b3d907fcda`) & `OAUTH_KV` (`574ee7f1a325425d82da165712ea7427`) IDs.
 - Cron (`0 3 * * *`) runs `purgeExpiredAuditLogs(env.DB, 90)` and `provider.purgeExpiredData(env)`.
