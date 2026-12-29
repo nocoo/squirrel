@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.1.7 - 2026-12-29
+
+### Changed
+- Align `/api/live` with `system1-live`: early-return `GET /api/live` in `worker/src/index.ts` before `getOAuthProvider()` while preserving `withSecurityHeaders`, probe D1 via `SELECT 1 AS ok` with a 2,000 ms deadline and explicit missing-binding `503` handling for `DB` and `OAUTH_KV` (`status: "down"` + `console.error`), add `Content-Type: application/json; charset=utf-8`, `Cache-Control: no-store`, `X-Robots-Tag: noindex`, and `checks: { db, kv }`, and update `scripts/verify-deployment.ts`, worker unit tests, and L3 protocol tests.
+- Upgrade `@nocoo/basalt` to `^3.10.0` and align page layouts and controls.
+
 ## v0.1.6 - 2026-12-20
 
 ### Changed
