@@ -62,7 +62,7 @@ export function ScopeSelector({
       <LayerCard outlined>
         <div className="space-y-basalt-layout-sm">
           <div className="flex items-center justify-between gap-basalt-layout">
-            <div className="space-y-basalt-space-sm">
+            <div className="min-w-0 space-y-basalt-space-sm">
               <Label
                 htmlFor={`${idPrefix}-allow-plaintext`}
                 className="text-basalt-base font-medium"
@@ -83,7 +83,7 @@ export function ScopeSelector({
           <Separator />
 
           <div className="flex items-center justify-between gap-basalt-layout">
-            <div className="space-y-basalt-space-sm">
+            <div className="min-w-0 space-y-basalt-space-sm">
               <Label htmlFor={`${idPrefix}-allow-all`} className="text-basalt-base font-medium">
                 授予全部密钥权限（*）
               </Label>
@@ -109,7 +109,7 @@ export function ScopeSelector({
           description="该消费方将可访问所有文件夹及未来新增的全部启用密钥，建议仅对高信任 Agent 授予此权限。"
         />
       ) : (
-        <div className="grid gap-basalt-layout md:grid-cols-2">
+        <div className="grid min-w-0 grid-cols-1 gap-basalt-layout md:grid-cols-2">
           <LayerCard outlined>
             <LayerCard.Header>
               <div className="min-w-0 space-y-basalt-space-sm">
@@ -125,7 +125,10 @@ export function ScopeSelector({
                   暂无文件夹
                 </Text>
               ) : (
-                <ScrollArea className="h-basalt-40 pr-basalt-space-lg">
+                <ScrollArea
+                  className="h-basalt-40 pr-basalt-space-lg"
+                  viewportClassName="[&>div]:w-full [&>div]:table-fixed"
+                >
                   <div className="space-y-basalt-space-lg">
                     {folders.map((folder) => {
                       const checked = allowedFolderIds.includes(folder.id);
@@ -135,7 +138,7 @@ export function ScopeSelector({
                           key={folder.id}
                           className="flex items-center justify-between gap-basalt-space-lg py-basalt-space-sm"
                         >
-                          <div className="flex min-w-0 items-center gap-basalt-space-lg">
+                          <div className="flex min-w-0 flex-1 items-center gap-basalt-space-lg">
                             <Checkbox
                               id={checkboxId}
                               checked={checked}
@@ -145,7 +148,7 @@ export function ScopeSelector({
                                 )
                               }
                             />
-                            <Label htmlFor={checkboxId} className="cursor-pointer truncate">
+                            <Label htmlFor={checkboxId} className="min-w-0 cursor-pointer">
                               <TagBadge
                                 name={folder.name}
                                 color={resolveFolderTagColor(folder.color)}
@@ -153,7 +156,7 @@ export function ScopeSelector({
                               />
                             </Label>
                           </div>
-                          <Badge tone="neutral" variant="soft">
+                          <Badge tone="neutral" variant="soft" className="shrink-0 tabular-nums">
                             {folder.secretCount}
                           </Badge>
                         </div>
@@ -180,7 +183,10 @@ export function ScopeSelector({
                   暂无密钥
                 </Text>
               ) : (
-                <ScrollArea className="h-basalt-40 pr-basalt-space-lg">
+                <ScrollArea
+                  className="h-basalt-40 pr-basalt-space-lg"
+                  viewportClassName="[&>div]:w-full [&>div]:table-fixed"
+                >
                   <div className="space-y-basalt-space-lg">
                     {secrets.map((secret) => {
                       const checked = allowedSecretIds.includes(secret.id);
@@ -192,7 +198,7 @@ export function ScopeSelector({
                           key={secret.id}
                           className="flex items-center justify-between gap-basalt-space-lg py-basalt-space-sm"
                         >
-                          <div className="flex min-w-0 items-center gap-basalt-space-lg">
+                          <div className="flex min-w-0 flex-1 items-center gap-basalt-space-lg">
                             <Checkbox
                               id={checkboxId}
                               checked={checked || coveredByFolder}
@@ -205,9 +211,9 @@ export function ScopeSelector({
                             />
                             <Label
                               htmlFor={checkboxId}
-                              className="cursor-pointer truncate text-basalt-md"
+                              className="min-w-0 cursor-pointer text-basalt-md"
                             >
-                              {secret.name}
+                              <span className="truncate">{secret.name}</span>
                             </Label>
                           </div>
                           <Text className="shrink-0 font-mono text-basalt-sm text-basalt-muted-foreground">

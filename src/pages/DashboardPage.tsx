@@ -62,7 +62,7 @@ export default function DashboardPage() {
         title="概览"
         description="Squirrel 密钥托管状态、消费方调用趋势与安全预警"
         actions={
-          <div className="flex w-full items-center justify-between gap-basalt-space-lg sm:w-auto sm:justify-end">
+          <div className="flex w-full flex-wrap items-center justify-between gap-basalt-space-lg sm:w-auto sm:justify-end">
             <SegmentControl
               aria-label="统计时间范围"
               value={String(days)}
@@ -274,7 +274,7 @@ export default function DashboardPage() {
         )}
       </LayerCard>
 
-      <div className="grid gap-basalt-layout lg:grid-cols-2">
+      <div className="grid min-w-0 grid-cols-1 gap-basalt-layout lg:grid-cols-2">
         <LayerCard>
           <LayerCard.Header>
             <div className="min-w-0 space-y-basalt-space-sm">
@@ -307,7 +307,7 @@ export default function DashboardPage() {
                       </Text>
                     </div>
                     <div className="flex shrink-0 items-center gap-basalt-space-lg">
-                      <Badge tone="info" variant="soft" className="whitespace-nowrap tabular-nums">
+                      <Badge tone="info" variant="soft" className="tabular-nums">
                         {item.useCount} 次
                       </Badge>
                     </div>
@@ -327,16 +327,12 @@ export default function DashboardPage() {
             {(expiringCount > 0 || staleCount > 0) && (
               <div className="flex shrink-0 items-center gap-basalt-space-sm">
                 {expiringCount > 0 && (
-                  <Badge tone="warning" variant="soft" className="whitespace-nowrap tabular-nums">
+                  <Badge tone="warning" variant="soft" className="tabular-nums">
                     临期 {expiringCount}
                   </Badge>
                 )}
                 {staleCount > 0 && (
-                  <Badge
-                    tone="neutral"
-                    variant="outline"
-                    className="whitespace-nowrap tabular-nums"
-                  >
+                  <Badge tone="neutral" variant="outline" className="tabular-nums">
                     僵尸 {staleCount}
                   </Badge>
                 )}
@@ -359,15 +355,15 @@ export default function DashboardPage() {
                 {stats.expiringSoonSecrets.map((item) => (
                   <div
                     key={`exp-${item.id}`}
-                    className="flex items-center justify-between gap-basalt-layout-sm py-basalt-space-lg first:pt-0 last:pb-0"
+                    className="flex flex-wrap items-center justify-between gap-basalt-layout-sm py-basalt-space-lg first:pt-0 last:pb-0"
                   >
-                    <div className="min-w-0">
+                    <div className="min-w-0 flex-1">
                       <Text className="truncate text-basalt-base font-medium">{item.name}</Text>
                       <Text className="truncate font-mono text-basalt-sm text-basalt-muted-foreground">
                         {item.slug}
                       </Text>
                     </div>
-                    <Badge tone="warning" variant="soft" className="shrink-0 whitespace-nowrap">
+                    <Badge tone="warning" variant="soft" className="shrink-0 tabular-nums">
                       过期：{item.expiresAt.slice(0, 10)}
                     </Badge>
                   </div>
@@ -375,15 +371,15 @@ export default function DashboardPage() {
                 {stats.staleSecrets.map((item) => (
                   <div
                     key={`stale-${item.id}`}
-                    className="flex items-center justify-between gap-basalt-layout-sm py-basalt-space-lg first:pt-0 last:pb-0"
+                    className="flex flex-wrap items-center justify-between gap-basalt-layout-sm py-basalt-space-lg first:pt-0 last:pb-0"
                   >
-                    <div className="min-w-0">
+                    <div className="min-w-0 flex-1">
                       <Text className="truncate text-basalt-base font-medium">{item.name}</Text>
                       <Text className="truncate font-mono text-basalt-sm text-basalt-muted-foreground">
                         最近读取：{formatDateTime(item.lastUsedAt)}
                       </Text>
                     </div>
-                    <Badge tone="neutral" variant="outline" className="shrink-0 whitespace-nowrap">
+                    <Badge tone="neutral" variant="outline" className="shrink-0">
                       超过 90 天未用
                     </Badge>
                   </div>

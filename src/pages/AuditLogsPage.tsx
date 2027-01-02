@@ -138,7 +138,7 @@ export default function AuditLogsPage() {
             }
           >
             <Select value={clientFilter} onValueChange={handleClientChange}>
-              <SelectTrigger className="w-48" aria-label="按消费方筛选">
+              <SelectTrigger className="w-full sm:w-48" aria-label="按消费方筛选">
                 <SelectValue placeholder="全部消费方" />
               </SelectTrigger>
               <SelectContent>
@@ -153,7 +153,7 @@ export default function AuditLogsPage() {
             </Select>
 
             <Select value={toolFilter} onValueChange={handleToolChange}>
-              <SelectTrigger className="w-40" aria-label="按工具筛选">
+              <SelectTrigger className="w-full sm:w-40" aria-label="按工具筛选">
                 <SelectValue placeholder="全部操作" />
               </SelectTrigger>
               <SelectContent>
@@ -167,7 +167,7 @@ export default function AuditLogsPage() {
             </Select>
 
             <Select value={decisionFilter} onValueChange={handleDecisionChange}>
-              <SelectTrigger className="w-36" aria-label="按决策筛选">
+              <SelectTrigger className="w-full sm:w-36" aria-label="按决策筛选">
                 <SelectValue placeholder="全部结果" />
               </SelectTrigger>
               <SelectContent>

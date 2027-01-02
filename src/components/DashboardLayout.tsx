@@ -5,7 +5,6 @@ import { ThemeToggle } from "@nocoo/basalt/components/theme-toggle";
 import { type ReactNode, Suspense, useEffect, useId, useRef, useState } from "react";
 import { useLocation } from "react-router";
 import { AppSidebar } from "@/components/AppSidebar";
-import { useIsMobile } from "@/hooks/use-mobile";
 
 export const PAGE_TITLES: Record<string, string> = {
   "/admin": "概览",
@@ -28,7 +27,6 @@ function PageSkeleton() {
 
 export function DashboardLayout({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();
-  const isMobile = useIsMobile();
   const [mobileOpen, setMobileOpen] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
   const drawerId = useId();
@@ -44,53 +42,43 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
     setMobileOpen(false);
   }, [pathname]);
 
-  useEffect(() => {
-    if (!isMobile && mobileOpen) {
-      setMobileOpen(false);
-    }
-  }, [isMobile, mobileOpen]);
-
   return (
     <AppShell>
       <AppSkipLink href="#main-content">跳至主内容</AppSkipLink>
 
-      {!isMobile && (
-        <SidebarProvider storageKey="squirrel:sidebar-collapsed">
-          <AppSidebar ariaLabel="主导航" />
-        </SidebarProvider>
-      )}
+      <SidebarProvider storageKey="squirrel:sidebar-collapsed">
+        <AppSidebar ariaLabel="主导航" className="hidden md:flex" />
+      </SidebarProvider>
 
-      {isMobile && (
-        <SidebarDrawer
-          id={drawerId}
-          open={mobileOpen}
-          onOpenChange={setMobileOpen}
-          returnFocusRef={menuButton}
-          title="导航菜单"
-          description="浏览 Squirrel 密钥托管后台"
-        >
-          <AppSidebar
-            ariaLabel="主导航抽屉"
-            variant="mobile"
-            onNavigate={() => setMobileOpen(false)}
-            onDismiss={() => setMobileOpen(false)}
-          />
-        </SidebarDrawer>
-      )}
+      <SidebarDrawer
+        id={drawerId}
+        open={mobileOpen}
+        onOpenChange={setMobileOpen}
+        returnFocusRef={menuButton}
+        title="导航菜单"
+        description="浏览 Squirrel 密钥托管后台"
+      >
+        <AppSidebar
+          ariaLabel="主导航抽屉"
+          variant="mobile"
+          onNavigate={() => setMobileOpen(false)}
+          onDismiss={() => setMobileOpen(false)}
+        />
+      </SidebarDrawer>
 
       <AppMain>
         <AppHeader
+          titleAs="span"
           leading={
-            isMobile ? (
-              <AppHeaderMenuButton
-                ref={menuButton}
-                label="打开导航菜单"
-                aria-expanded={mobileOpen}
-                aria-haspopup="dialog"
-                aria-controls={drawerId}
-                onClick={() => setMobileOpen(true)}
-              />
-            ) : null
+            <AppHeaderMenuButton
+              ref={menuButton}
+              className="md:hidden"
+              label="打开导航菜单"
+              aria-expanded={mobileOpen}
+              aria-haspopup="dialog"
+              aria-controls={drawerId}
+              onClick={() => setMobileOpen(true)}
+            />
           }
           actions={
             <>
@@ -106,13 +94,11 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
           }
         />
 
-        <div className="flex min-h-0 flex-1 flex-col px-basalt-space-lg pb-basalt-space-lg md:px-basalt-layout-sm md:pb-basalt-layout-sm">
-          <ContentIsland>
-            <Suspense key={pathname} fallback={<PageSkeleton />}>
-              {children}
-            </Suspense>
-          </ContentIsland>
-        </div>
+        <ContentIsland>
+          <Suspense key={pathname} fallback={<PageSkeleton />}>
+            {children}
+          </Suspense>
+        </ContentIsland>
       </AppMain>
     </AppShell>
   );

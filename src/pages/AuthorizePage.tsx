@@ -55,7 +55,7 @@ export default function AuthorizePage() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-basalt-background px-basalt-layout py-basalt-layout-lg text-basalt-foreground">
+    <div className="flex min-h-dvh flex-col bg-basalt-background px-basalt-layout py-basalt-layout-lg text-basalt-foreground">
       <div className="mx-auto flex w-full max-w-2xl justify-end pb-basalt-layout">
         <ThemeToggle
           labels={{
@@ -196,7 +196,7 @@ export default function AuthorizePage() {
                       onAllowPlaintextReadChange={setAllowPlaintextRead}
                     />
 
-                    <div className="flex items-center justify-end gap-basalt-space-lg pt-basalt-space-lg">
+                    <div className="flex flex-wrap items-center justify-end gap-basalt-space-lg pt-basalt-space-lg">
                       <Button
                         type="button"
                         variant="outline"
