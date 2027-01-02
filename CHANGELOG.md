@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.1.8 - 2027-01-02
+
+### Changed
+- Upgrade `@nocoo/basalt` to `^3.10.5` and align root metadata/CSS (`viewport-fit=cover`, light/dark `#f2f2f2`/`#131313` `theme-color`, L0 `html` background, `min-height: 100%`) and `DashboardLayout` (`layout="responsive"`, `hidden md:flex` desktop `Sidebar`, persistent `SidebarDrawer`, `AppHeader titleAs="span"` + `AppHeaderMenuButton className="md:hidden"`, direct-child `ContentIsland`) with Basalt 3.10.5 mobile Safari conventions.
+- Complete 6-Zone & mobile Safari polish: replace `min-h-screen` with `min-h-dvh` in `AuthorizePage`, add explicit `min-w-0 grid-cols-1` to all 9 responsive grids, constrain Radix `ScrollArea` inner table width in `ScopeSelector`, make `PageHeader` action bars, card headers, and `AuditLogsPage` filter selects responsive at `320px`, and strip redundant `whitespace-nowrap` overrides on `DashboardPage` `Badge`s.
+- Update toolchain and runtime dependencies (`vite` `8.4.6`, `@vitejs/plugin-react` `6.4.0`, `miniflare` `5.20261217.1`, `@cloudflare/vite-plugin` `2.2.3`, `cf` `1.4.0`, `ws` `8.23.4`).
+
 ## v0.1.7 - 2026-12-29
 
 ### Changed
