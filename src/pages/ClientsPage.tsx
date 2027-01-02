@@ -244,7 +244,7 @@ export default function ClientsPage() {
         title="客户端与凭证"
         description="管理 OAuth 2.1 与 Bot Token 消费方，按文件夹和单密钥粒度控制访问权限"
         actions={
-          <div className="flex items-center gap-basalt-space-lg">
+          <div className="flex flex-wrap items-center gap-basalt-space-lg">
             <Button
               type="button"
               variant="outline"
@@ -268,7 +268,7 @@ export default function ClientsPage() {
         <div
           role="status"
           aria-label="加载消费方列表..."
-          className="grid gap-basalt-layout md:grid-cols-2"
+          className="grid min-w-0 grid-cols-1 gap-basalt-layout md:grid-cols-2"
         >
           {Array.from({ length: 4 }, (_, idx) => (
             <LayerCard key={idx}>
@@ -303,20 +303,20 @@ export default function ClientsPage() {
           />
         </LayerCard>
       ) : (
-        <div className="grid gap-basalt-layout md:grid-cols-2">
+        <div className="grid min-w-0 grid-cols-1 gap-basalt-layout md:grid-cols-2">
           {clients.map((client) => {
             const statusMeta = getClientStatusMeta(client.status);
             return (
               <LayerCard key={client.clientId}>
                 <LayerCard.Header>
-                  <div className="flex w-full items-start justify-between gap-basalt-layout-sm">
-                    <div className="min-w-0 space-y-basalt-space-sm">
+                  <div className="flex w-full min-w-0 flex-wrap items-start justify-between gap-basalt-layout-sm">
+                    <div className="min-w-0 flex-1 space-y-basalt-space-sm">
                       <LayerCard.Title className="truncate">{client.displayName}</LayerCard.Title>
                       <LayerCard.Description className="truncate font-mono">
                         {client.clientId}
                       </LayerCard.Description>
                     </div>
-                    <div className="flex shrink-0 items-center gap-basalt-space-lg">
+                    <div className="flex shrink-0 flex-wrap items-center gap-basalt-space-lg">
                       <Badge tone="neutral" variant="outline">
                         {getRegistrationTypeLabel(client.registrationType)}
                       </Badge>
@@ -472,7 +472,7 @@ export default function ClientsPage() {
                 />
               </Field>
             ) : (
-              <div className="grid gap-basalt-layout sm:grid-cols-2">
+              <div className="grid min-w-0 grid-cols-1 gap-basalt-layout sm:grid-cols-2">
                 <Field
                   label="回调地址（每行一个）"
                   htmlFor="create-redirect-uris"

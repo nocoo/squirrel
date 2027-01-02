@@ -347,7 +347,7 @@ export default function SecretsPage() {
         title="密钥库"
         description="按文件夹归类管理 AES-256-GCM 加密凭证，支持掩码预览与按需明文查看"
         actions={
-          <div className="flex items-center gap-basalt-space-lg">
+          <div className="flex flex-wrap items-center gap-basalt-space-lg">
             <Button type="button" variant="outline" size="sm" onClick={openNewFolder}>
               <FolderPlus className="size-basalt-icon-lg" strokeWidth={1.5} />
               新建文件夹
@@ -431,7 +431,7 @@ export default function SecretsPage() {
       {error && <ErrorBanner message={error} onRetry={() => void reload()} />}
 
       <LayerCard padding="none">
-        <div className="grid min-w-0 lg:grid-cols-[13.5rem_minmax(0,1fr)]">
+        <div className="grid min-w-0 grid-cols-1 lg:grid-cols-[13.5rem_minmax(0,1fr)]">
           <aside
             aria-label="文件夹筛选"
             className="min-w-0 border-b border-basalt-border p-basalt-card-sm lg:border-r lg:border-b-0"
@@ -488,7 +488,7 @@ export default function SecretsPage() {
                       type="button"
                       variant={selectedFolder === folder.id ? "secondary" : "ghost"}
                       size="sm"
-                      className="min-w-0 flex-1 justify-between"
+                      className="min-w-0 flex-1 shrink justify-between"
                       onClick={() => setSelectedFolder(folder.id)}
                     >
                       <span className="truncate">
@@ -860,7 +860,7 @@ export default function SecretsPage() {
           </DialogHeader>
           <DialogForm onSubmit={handleSaveSecret} noValidate>
             {secretError && <Banner tone="danger" size="sm" description={secretError} />}
-            <div className="grid gap-basalt-layout sm:grid-cols-2">
+            <div className="grid min-w-0 grid-cols-1 gap-basalt-layout sm:grid-cols-2">
               <Field label="名称" htmlFor="secret-name" error={secretFieldErrors.name}>
                 <Input
                   id="secret-name"
@@ -892,7 +892,7 @@ export default function SecretsPage() {
               </Field>
             </div>
 
-            <div className="grid gap-basalt-layout sm:grid-cols-2">
+            <div className="grid min-w-0 grid-cols-1 gap-basalt-layout sm:grid-cols-2">
               <Field label="归属服务" htmlFor="secret-service" error={secretFieldErrors.service}>
                 <Input
                   id="secret-service"
@@ -945,7 +945,7 @@ export default function SecretsPage() {
               />
             </Field>
 
-            <div className="grid gap-basalt-layout sm:grid-cols-2">
+            <div className="grid min-w-0 grid-cols-1 gap-basalt-layout sm:grid-cols-2">
               <Field label="标签（逗号分隔）" htmlFor="secret-tags">
                 <Input
                   id="secret-tags"
